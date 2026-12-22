@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-channel marketing dashboard</title>
+<meta name="claude:search" content="Marketing analytics dashboard with an executive summary: eight KPI cards with sparklines, a channel trend line chart, and performance tables by channel, data source and campaign. Filter by source, channel, campaign, ad set and dates. Purple and navy sidebar layout with sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Palette: navy shell, white cards, violet as the data colour. Light only, like the reference. */
+:root{color-scheme:light;--navy:#2a2356;--navy2:#443b78;--pink:#ee3d86;--bg:#f7f7fd;--card:#fff;--ink:#17132b;--mute:#666177;--line:#dedbe8;--violet:#7a4fd0;--good:#28752f;--bad:#c93327}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.4 Quicksand,Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid #b79cf5;outline-offset:2px}
+.card{background:var(--card);border-radius:10px;box-shadow:0 1px 4px #2a235640}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+.good{color:var(--good)}.bad{color:var(--bad)}.flat{color:var(--mute)}
+@media(max-width:900px){.app{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="app">
+
+<style>
+aside{background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:22px 0 14px}
+.logo{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:700;padding:0 20px 22px}
+.logo svg{width:32px;flex:none}
+aside nav{display:flex;flex-direction:column}
+aside nav small{font-size:14px;color:#b9b3d6;padding:6px 22px 14px}
+aside button{color:#fff;text-align:left;padding:9px 22px;font-size:14px}
+aside button:hover{background:#ffffff14}
+aside button[aria-disabled]{color:#b9b3d6;cursor:default}aside button[aria-disabled]:hover{background:none}
+.grp{background:var(--navy2);padding:8px 0;margin-bottom:18px;display:flex;flex-direction:column}
+.grp b{font-weight:500;padding:7px 24px}.grp button{padding-left:42px}
+aside [aria-current]{font-weight:700;box-shadow:inset -6px 0 var(--pink)}
+.help{margin:auto 10px 0;background:var(--navy2);border-radius:9px;padding:0 6px 8px;display:flex;flex-direction:column;text-align:center}
+.help i{font:700 20px/34px Quicksand,sans-serif;width:42px;height:42px;border:3px solid #fff;outline:3px solid #7b68ee;border-radius:50%;background:#7b68ee;margin:-18px auto 8px}
+.help button{text-align:center;padding:7px}
+.sp{min-height:44px;flex:1}
+@media(max-width:900px){aside{flex-direction:row;align-items:center;overflow-x:auto;padding:0}aside *{flex:none}.logo{padding:12px 16px}aside nav,.grp,.help{flex-direction:row;align-items:center;margin:0;padding:0;background:none}aside small,.grp b,.help i,.help b,.sp{display:none!important}aside button,.grp button{padding:14px 12px}aside [aria-current]{box-shadow:inset 0 -4px var(--pink)}}
+</style>
+<aside aria-label="Navigation">
+<div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#8b6cf0"/><path d="M8 21l6-7 4 4 6-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Northlane</div>
+<nav><small>Marketing insights</small>
+<div class="grp"><b>Cross Channel</b><button data-nav="all" aria-current="page">Executive Summary</button><button data-go="chT">Channel Performance</button><button data-go="trend">Segments &amp; Trends</button></div>
+<button aria-disabled="true" title="Not part of this page">Paid Ads x Analytics</button>
+<button data-nav="Paid Search">Paid Search</button><button data-nav="Paid Social">Paid Social</button>
+<button data-src="Google Search Console">Search Engine Opt.</button><button data-src="Organic Social">Organic Social</button>
+<button data-nav="Programmatic">Programmatic</button><button aria-disabled="true" title="Not part of this page">eCommerce</button></nav>
+<div class="sp"></div>
+<div class="help"><i aria-hidden="true">?</i><b>Need help?</b><button data-dlg="how"><strong>Guide and Q1 insights</strong></button><button data-dlg="src">Data Source Dictionary</button><button data-dlg="met">Metric Dictionary</button></div>
+</aside>
+
+<div class="main">
+<style>
+.bar{background:var(--navy);display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 262px;gap:14px;padding:8px 20px}
+.pill{position:relative;display:flex;align-items:center;border:1.5px solid #cfc9ea;border-radius:12px;color:#fff;height:40px}
+.pill svg{position:absolute;left:11px;width:18px;pointer-events:none}
+.pill select,.pill button{appearance:none;width:100%;height:100%;background:none;border:0;border-radius:11px;color:#fff;padding:0 28px 0 38px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill option{color:#17132b;background:#fff}
+.pill::after{content:"";position:absolute;right:13px;border:5px solid transparent;border-top-color:#fff;margin-top:5px;pointer-events:none}
+.pill.on{background:#5a4e9b}
+@media(max-width:900px){.bar{grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px}.pill{height:44px}.pill:last-child{grid-column:1/-1}.pill select{font-size:16px}}
+</style>
+<div class="bar" id="bar"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:20px;padding:16px 20px 10px}
+.left{display:grid;gap:18px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px}
+.kpi{padding:16px 14px 10px;text-align:center;position:relative}
+.kpi h2{margin:0;font-size:15px;font-weight:500;color:#514c62}
+.kpi strong{display:block;font-size:29px;line-height:1.2;font-weight:500}
+.kpi svg{display:block;width:84%;height:54px;margin:10px auto 0;overflow:visible}
+@media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr;gap:12px}.grid{padding:14px 16px}.kpi strong{font-size:25px}}
+</style>
+<main class="grid"><div class="left">
+<section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+<style>
+.hd{display:flex;align-items:center;gap:10px;padding:10px 10px 4px 16px}
+.hd h2{margin:0 auto 0 0;font-size:18px;font-weight:600;line-height:1.2}
+.hd>svg{width:30px;flex:none}
+.ic{width:32px;height:36px;padding:6px;border-radius:7px;flex:none}.ic:hover{background:#efeafc}.ic:disabled{opacity:.3;cursor:default}
+.ic svg{width:20px;height:20px;display:block;fill:none;stroke:#555064;stroke-width:2;stroke-linecap:round}
+.leg{display:flex;flex-wrap:wrap;gap:2px 14px;padding:0 16px}
+.leg button{display:flex;align-items:center;gap:7px;padding:6px 2px}.leg i{width:22px;height:3px;border-radius:2px}
+.leg [aria-pressed=false]{opacity:.4;text-decoration:line-through}
+#plot{display:block;width:100%;height:330px;touch-action:pan-y}
+#plot text{font:500 13px Quicksand,sans-serif;fill:#514c62}
+</style>
+<section class="card" id="trend"><div class="hd"><h2 id="tt">Spend by channel</h2><button class="ic" id="up" aria-label="Coarser time steps"></button><button class="ic" id="down" aria-label="Finer time steps"></button><button class="ic" data-m="metric" data-t="trend" aria-label="Choose metric"></button><button class="ic" data-m="more" data-t="trend" aria-label="More options"></button></div>
+<div class="leg" id="leg"></div><svg id="plot" tabindex="0" role="img" aria-label="Channel trend over the year. Use the left and right arrow keys to read values."></svg></section>
+</div>
+
+<style>
+.right{display:flex;flex-direction:column;gap:18px;height:0;min-height:100%}
+.tb{display:flex;flex-direction:column;overflow:hidden}.tb .sc{overflow:auto;flex:1;padding-bottom:4px}
+#srT,#caT{flex:1 1 0;min-height:190px}#chT{flex:none}
+.tb table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tb th{position:sticky;top:0;background:#fff;z-index:1;padding:0;color:var(--mute);font-weight:700}
+.tb th button{width:100%;padding:6px 6px;font-weight:700;text-align:right;white-space:nowrap}
+.tb th:first-child button{text-align:left;padding-left:16px}
+.tb td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb td:first-child{text-align:left;padding-left:16px;white-space:normal;line-height:1.25;width:40%}
+.tb td:nth-child(2),.tb th:nth-child(2) button{text-align:left}
+.tb tbody tr:hover td:first-child{text-decoration:underline;cursor:pointer}
+@media(max-width:1180px){.right{height:auto}#srT,#caT{flex:none;max-height:430px}}
+@media(max-width:480px){.tb table{font-size:13px}.tb td,.tb th button{padding-inline:3px}.tb td:first-child,.tb th:first-child button{padding-left:10px}.tb td:first-child{width:26%;overflow-wrap:anywhere}}
+.foot{padding:0 20px 14px;margin:0;color:var(--mute);font-size:13px}
+#menu{position:absolute;z-index:9;padding:6px;min-width:190px;box-shadow:0 6px 24px #2a235655}
+#menu[hidden]{display:none}#menu button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:6px}#menu button:hover{background:#efeafc}#menu [aria-checked=true]{font-weight:700;color:#5b2fb5}
+#menu label{display:block;padding:6px 12px}#menu input{display:block;width:100%;height:40px;border:1px solid #aaa4c0;border-radius:6px;padding:0 8px}
+#menu p{margin:4px 12px;color:var(--mute);font-size:13px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--navy);color:#fff;border-radius:7px;padding:7px 10px;font-size:13px;white-space:nowrap}#tip[hidden]{display:none}
+#tip div{display:flex;gap:7px;align-items:center}#tip div i{width:12px;height:3px}#tip div b{margin-left:auto;padding-left:14px}
+dialog{border:0;border-radius:12px;padding:20px 24px;max-width:min(720px,94vw);max-height:84vh;color:var(--ink)}dialog::backdrop{background:#2a2356aa}
+dialog h2{margin:0 0 10px}dialog table{border-collapse:collapse;width:100%}dialog td,dialog th{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#dx{background:var(--navy);color:#fff;border-radius:8px;padding:10px 20px;margin-top:16px}
+</style>
+<div class="right" id="right"></div></main>
+<p class="foot" id="foot"></p>
+</div></div>
+<div id="menu" class="card" hidden></div><div id="tip" hidden></div>
+<dialog id="dlg"><div id="db"></div><button id="dx">Close</button></dialog>
+
+<script id="gen">
+/* Sample data: one row per day x ad set, Jan 2022 to Dec 2023. Seeded, so every load is identical. */
+function makeData(){
+  let s=20230101;const R=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const N=()=>(R()+R()+R()+R()-2)*1.2;
+  // monthly budget in $M (Organic: impressions in M), 24 months. cpm $, ctr, cvr, vtr (video views per impression)
+  const C={
+   Programmatic:{m:[4.1,4.4,5.2,4.6,6.1,5.0,5.8,8.4,6.6,6.1,6.3,6.9, 6.2,4.65,7.65,4.8,9.4,5.4,7.45,12.5,8.1,5.4,6.5,7.05],cpm:7.2,ctr:.0046,cvr:.011,vtr:.21,sets:["Prospecting","Retargeting"]},
+   "Paid Search":{m:[2.2,3.1,4.4,2.9,2.6,2.7,3.3,3.5,2.8,4.0,3.9,4.7, 2.6,5.35,8.5,3.45,2.95,3.1,4.4,4.6,2.95,7.95,4.05,7.1],cpm:118,ctr:.047,cvr:.043,vtr:0,sets:["Exact match","Broad match"]},
+   "Paid Social":{m:[1.0,.9,1.5,2.4,2.2,2.6,3.1,3.3,1.4,1.7,1.9,2.0, 1.25,.8,2.1,4.35,2.9,3.75,4.95,5.1,.75,3.8,1.55,2.25],cpm:11.5,ctr:.0118,cvr:.019,vtr:.27,sets:["Lookalike","Interest"]},
+   Organic:{m:[58,57,63,64,66,64,62,65,68,72,76,74, 69,64,71,74,77,76,73,79,82,85,91,88],cpm:0,ctr:.031,cvr:.016,vtr:0,sets:["Brand","Non-brand"]}};
+  // channel, source, campaign, weight, start day (0 = Jan 1 2022)
+  const K=[["Programmatic","Amazon Ad Server (Sizmek)","Spring launch | Display",1.3,0],["Programmatic","Amazon Ad Server (Sizmek)","Category conquest | Rich media",.8,300],["Programmatic","StackAdapt","B2B decision makers | Native",.9,0],["Programmatic","StackAdapt","Content syndication | Native",.6,330],["Programmatic","Google Display & Video 360","Brand awareness | CTV",1.5,0],["Programmatic","Google Display & Video 360","Site retargeting | Display",.8,0],["Programmatic","Google Display & Video 360","New market entry | Video",.7,378],
+  ["Paid Search","Google Search Ads 360","Brand core | Search",1.4,0],["Paid Search","Google Search Ads 360","Product category | Search",1.1,0],["Paid Search","Google Search Ads 360","Competitor terms | Search",.5,371],["Paid Search","Bing Ads (Microsoft Advertising)","Brand core | Bing",.5,0],["Paid Search","Bing Ads (Microsoft Advertising)","Shopping feed | Bing",.4,0],["Paid Search","Google Ads","Shopping best sellers | PMax",1.2,0],["Paid Search","Google Ads","Seasonal offers | Search",.7,280],
+  ["Paid Social","Facebook","Lookalike purchasers | Feed",1.2,0],["Paid Social","Facebook","Creator stories | Reels",.8,310],["Paid Social","Facebook","Cart recovery | Dynamic",.6,0],["Paid Social","LinkedIn Ads","Executive thought leadership",.5,366],["Paid Social","LinkedIn Ads","Webinar sign-ups | Lead gen",.5,370],["Paid Social","TikTok Ads","Trend challenge | In-feed",.7,240],
+  ["Organic","Google Search Console","Blog and guides | SEO",1.3,0],["Organic","Google Search Console","Product pages | SEO",1.1,0],["Organic","Organic Social","Community posts | Social",.8,0],["Organic","Organic Social","Employee advocacy | Social",.3,320]];
+  const srcMul={"LinkedIn Ads":[3.1,.55,1.5],"TikTok Ads":[.7,.85,.7],"Google Ads":[.85,.92,1.15],"Bing Ads (Microsoft Advertising)":[.72,.86,.95],"StackAdapt":[1.1,1.25,1.1],"Amazon Ad Server (Sizmek)":[.9,.9,1],"Organic Social":[1,.55,.5]};
+  const T0=Date.UTC(2022,0,1),days=730,cam=K.map(k=>({ch:k[0],src:k[1],name:k[2],w:k[3],st:k[4],a:1+N()*.22,b:1+N()*.18,c:1+N()*.25,p:R()*6.3,q:R()*6.3,sh:.42+R()*.28}));
+  const rows=[];
+  for(let d=0;d<days;d++){const dt=new Date(T0+d*864e5),mo=(dt.getUTCFullYear()-2022)*12+dt.getUTCMonth(),dim=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate(),we=[0,6].includes(dt.getUTCDay());
+   for(const ch in C){const c=C[ch],live=cam.filter(k=>k.ch===ch&&k.st<=d),w=live.map(k=>k.w*(1+.3*Math.sin(d/48+k.p))),tot=w.reduce((a,b)=>a+b),day=(1+N()*.3)*(we?.8:1.08)*(R()<.04?1.6:1);
+    live.forEach((k,i)=>c.sets.forEach((set,j)=>{const base=c.m[mo]*1e6*.92/dim*day*w[i]/tot*(j?1-k.sh:k.sh)*(1+N()*.15),sm=srcMul[k.src]||[1,1,1];
+     const cpm=c.cpm*sm[0]*k.a*(1+.07*Math.sin(d/60+k.q)+N()*.06),imp=Math.max(0,Math.round(c.cpm?base/cpm*1000:base)),
+     clk=Math.round(imp*c.ctr*sm[1]*k.b*(j?1.16:.92)*(1+.08*Math.sin(d/70+k.p)+d/days*.06+N()*.07)),conv=Math.round(clk*c.cvr*sm[2]*k.c*(j?1.12:.95)*(1+.07*Math.sin(d/55+k.q)+N()*.1));
+     rows.push({d,ch,src:k.src,cam:k.name,set,imp,clk,spend:c.cpm?Math.round(base*100)/100:0,conv,vid:Math.round(imp*c.vtr*(1+N()*.08))})}))}}
+  return rows}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=864e5,T0=Date.UTC(2022,0,1),rows=makeData(),CH=["Programmatic","Paid Search","Paid Social","Organic"],COL={Programmatic:"#6a35c9","Paid Search":"#d94c93","Paid Social":"#2e97da",Organic:"#c9651f"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),iso=d=>new Date(T0+d*D).toISOString().slice(0,10),day=s=>Math.round((Date.parse(s)-T0)/D);
+const fd=(d,y)=>new Date(T0+d*D).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",...(y?{year:"numeric"}:{})});
+const num=v=>{const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(a>=1e8?0:1)+"M":a>=1e3?(v/1e3).toFixed(a>=1e5?0:1)+"K":String(Math.round(v))};
+const usd=v=>(v<0?"-$":"$")+(!v?"0":Math.abs(v)<100?Math.abs(v).toFixed(2):Math.abs(v)>=1e7&&Math.abs(v)<1e9?(Math.abs(v)/1e6).toFixed(1)+"M":num(Math.abs(v))),pct=v=>(v*100).toFixed(2)+"%",pc1=v=>(v*100).toFixed(1)+"%";
+const dv=(a,b)=>b?a/b:null;
+// up: 1 = rising is good, -1 = rising is bad
+const M={spend:{n:"Spend",g:t=>t.spend,f:usd,up:1,x:"Media cost across paid channels."},cpm:{n:"CPM",g:t=>dv(t.spend*1000,t.pimp),f:usd,up:-1,x:"Spend per 1,000 paid impressions. Organic is excluded."},ctr:{n:"CTR",g:t=>dv(t.clk,t.imp),f:pct,up:1,r:1,x:"Clicks divided by impressions."},cpc:{n:"CPC",g:t=>dv(t.spend,t.pclk),f:usd,up:-1,x:"Spend per paid click. Organic is excluded."},
+vid:{n:"Video Views",g:t=>t.vid,f:num,up:1,x:"Views of video ads on Programmatic and Paid Social."},imp:{n:"Impressions",g:t=>t.imp,f:num,up:1,x:"Times an ad or listing was shown."},conv:{n:"Conversions",g:t=>t.conv,f:num,up:1,x:"Purchases and leads attributed to a click."},cvr:{n:"Conversion Rate",g:t=>dv(t.conv,t.clk),f:pct,up:1,r:1,x:"Conversions divided by clicks."},cpa:{n:"CPA",g:t=>dv(t.spend,t.pconv),f:usd,up:-1,x:"Spend per paid conversion. Organic is excluded. Pick it from the chart or table settings icon."},clk:{n:"Clicks",g:t=>t.clk,f:num,up:1,x:"Clicks to the site."}};
+const TB={chT:{t:"Channel Performance",k:"ch",h:"Channel",i:'<circle cx="15" cy="15" r="4"/><path d="M15 11V6M15 24v-5M11 15H6M24 15h-5"/>'},srT:{t:"Data Source Performance",k:"src",h:"Source",i:'<path d="M15 7a8 8 0 1 0 8 8h-8z"/><path d="M18 6a7 7 0 0 1 6 6h-6z"/>'},caT:{t:"Campaign Performance",k:"cam",h:"Campaign",i:'<path d="M7 10h6l2 2h8v10H7z"/>'}};
+const fresh=()=>({src:"",ch:"",cam:"",set:"",a:365,b:454,metric:"spend",step:1,off:[],tb:{chT:{v:"imp",r:"ctr",s:"v",o:-1},srT:{v:"imp",r:"ctr",s:"v",o:-1},caT:{v:"imp",r:"ctr",s:"v",o:-1}}});
+let S=fresh();
+const zero=()=>({spend:0,imp:0,clk:0,conv:0,vid:0,pimp:0,pclk:0,pconv:0,n:0}),add=(t,r)=>{t.n++;t.spend+=r.spend;t.imp+=r.imp;t.clk+=r.clk;t.conv+=r.conv;t.vid+=r.vid;if(r.ch!=="Organic"){t.pimp+=r.imp;t.pclk+=r.clk;t.pconv+=r.conv}};
+const hit=(r,skip)=>["src","ch","cam","set"].every(k=>k===skip||!S[k]||r[k]===S[k]);
+const I={gear:'<path d="M4 4h9M4 4v16h16v-8M8 16v-4M12 16V9M16 16v-3"/><circle cx="18.500" cy="5.500" r="2.500"/>',sort:'<path d="M4 7h16M7 12h10M10 17h4"/>',more:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>',up:'<path d="M12 20V4M6 10l6-6 6 6"/>',down:'<path d="M12 4v16M6 14l6 6 6-6"/>'},svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const F=[["src","Data Source",'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>'],["ch","Channel",'<path d="M3 5h7l2 3h9v11H3z"/>'],["cam","Campaign",'<circle cx="14" cy="10" r="6"/><path d="M9.500 14.500L4 20"/>'],["set","Ad Set",'<circle cx="7" cy="5" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10M17 9c0 4-10 3-10 7"/>']],pic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">${p}</svg>`;
+$("bar").innerHTML=F.map(f=>`<div class="pill">${pic(f[2])}<select id="f-${f[0]}" aria-label="${f[1]}"></select></div>`).join("")+`<div class="pill">${pic('<path d="M4 6h16v15H4zM8 3v4M16 3v4M9 14l2 2 4-4"/>')}<button id="date"></button></div>`;
+$("right").innerHTML=Object.entries(TB).map(([id,t])=>`<section class="card tb" id="${id}"><div class="hd"><svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#8f3fb0" stroke="none"/>${t.i}</svg><h2>${t.t}</h2><button class="ic" data-m="metric" data-t="${id}" aria-label="Choose columns"></button><button class="ic" data-m="sort" data-t="${id}" aria-label="Sort"></button><button class="ic" data-m="more" data-t="${id}" aria-label="More options"></button></div><div class="sc"></div></section>`).join("");
+document.querySelectorAll(".ic").forEach(b=>b.innerHTML=svg(I[b.id]||I[{metric:"gear"}[b.dataset.m]||b.dataset.m]));
+const delta=(m,a,b,rel)=>{if(a==null||b==null)return'<span class="flat">–</span>';const x=rel?(b?a/b-1:null):a-b;if(x==null)return'<span class="flat">New</span>';const txt=rel?pc1(x):m.r?(x*100).toFixed(2)+" pts":m.f(x),z=!/[1-9]/.test(txt),c=z?"flat":(x>0)===(m.up>0)?"good":"bad";return`<span class="${c}">${z?"":x>0?"▲ ":"▼ "}${txt}</span>`};
+const KP=["spend","cpm","ctr","cpc","vid","imp","conv","cvr"];let sparks={},tabs={},trend=[];
+
+function draw(){
+ const len=S.b-S.a+1,pa=S.a-len,hasPrev=pa>=0,cur=zero(),prev=zero(),bk=len>120?7:1,nb=Math.ceil(len/bk),ser=Array.from({length:nb},zero),g={chT:{},srT:{},caT:{}};
+ const yr=S.b>=365?2023:2022,y0=yr===2023?365:0,nT=[4,12,53][S.step],mk=d=>{const m=new Date(T0+d*D).getUTCMonth();return S.step===0?m/3|0:S.step===1?m:(d-y0)/7|0};
+ trend=Array.from({length:nT},()=>Object.fromEntries(CH.map(c=>[c,zero()])));trend.start=trend.map(()=>1e9);
+ for(const r of rows){if(!hit(r))continue;const now=r.d>=S.a&&r.d<=S.b,was=hasPrev&&r.d>=pa&&r.d<S.a;
+  if(r.d>=y0&&r.d<y0+365){const i=mk(r.d);add(trend[i][r.ch],r);if(r.d<trend.start[i])trend.start[i]=r.d}
+  if(!now&&!was)continue;add(now?cur:prev,r);if(now)add(ser[(r.d-S.a)/bk|0],r);
+  for(const t in g){const o=g[t][r[TB[t].k]]??={a:zero(),b:zero()};add(now?o.a:o.b,r)}}
+ if(S.step===2)trend.pop(); // last week has one day only
+ for(const [k,l] of F){const o=[...new Set(rows0(k))].sort();$("f-"+k).innerHTML=`<option value="">${l}</option>`+o.map(v=>`<option${v===S[k]?" selected":""}>${esc(v)}</option>`).join("");$("f-"+k).parentNode.classList.toggle("on",!!S[k])}
+ $("date").textContent=fd(S.a,1)+" - "+fd(S.b,1);
+ $("kpis").innerHTML=KP.map(k=>{const m=M[k],v=m.g(cur),none=v==null||(k==="spend"||k==="vid")&&!v;let vals=ser.map((t,i)=>bk>1&&i===nb-1&&len%bk?null:m.g(t));sparks[k]={vals,bk};const ok=vals.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),pts=vals.map((x,i)=>x==null?"":`${(i/Math.max(1,nb-1)*200).toFixed(1)},${(52-(x-lo)/(hi-lo||1)*50).toFixed(1)}`).join(" ");
+  return`<article class="card kpi"><h2>${m.n}</h2><strong>${none?"–":m.f(v)}</strong>${hasPrev&&!none?delta(m,v,prev.n?m.g(prev):null):'<span class="flat">–</span>'}<svg data-k="${k}" viewBox="0 0 200 54" preserveAspectRatio="none" role="img" aria-label="${m.n} trend">${none?"":`<polyline points="${pts}" fill="none" stroke="#7a4fd0" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}</svg></article>`}).join("");
+ for(const id in TB){const c=S.tb[id],v=M[c.v],q=M[c.r];let L=Object.entries(g[id]).filter(e=>e[1].a.n).map(([n,o])=>{const V=v.g(o.a),W=q.g(o.a),PV=v.g(o.b),PW=q.g(o.b);return{n,V,W,PV,PW,has:o.b.n>0,dv:o.b.n&&PV?V/PV-1:null,dr:o.b.n&&PW?W/PW-1:null}});
+  const key={n:"n",v:"V",dv:"dv",r:"W",dr:"dr"}[c.s];L.sort((x,y)=>key==="n"?x.n.localeCompare(y.n)*c.o:x[key]==null?1:y[key]==null?-1:(x[key]-y[key])*c.o);tabs[id]=L;
+  const mx=Math.max(...L.map(x=>x.V||0)),rs=L.map(x=>x.W||0),rl=Math.min(...rs),rh=Math.max(...rs),tint=(p,h)=>`background:rgba(${h},${(.07+p*.27).toFixed(2)})`,no=x=>hasPrev&&!x.has?'<span class="flat">New</span>':'<span class="flat">–</span>';
+  $(id).querySelector(".sc").innerHTML=`<table><thead><tr>${[["n",TB[id].h],["v",v.n],["dv","% Δ"],["r",q.n],["dr","% Δ"]].map(([k,l])=>`<th aria-sort="${c.s===k?c.o>0?"ascending":"descending":"none"}"><button data-s="${k}" data-t="${id}">${l}${c.s===k?c.o>0?" ↑":" ↓":""}</button></th>`).join("")}</tr></thead><tbody>${L.map(x=>`<tr data-n="${esc(x.n)}"><td title="${esc(x.n)}">${esc(x.n)}</td><td style="${tint(mx?x.V/mx:0,"140,90,235")}">${x.V==null?"–":v.f(x.V)}</td><td>${x.dv==null?no(x):delta(v,x.V,x.PV,1)}</td><td style="${tint(rh>rl?(x.W-rl)/(rh-rl):.5,"140,90,235")}">${x.W==null?"–":q.f(x.W)}</td><td>${x.dr==null?no(x):delta(q,x.W,x.PW,1)}</td></tr>`).join("")||'<tr><td colspan="5">No data for these filters</td></tr>'}</tbody></table>`}
+ $("tt").textContent=`${M[S.metric].n} by channel, ${yr}`;$("up").disabled=S.step===0;$("down").disabled=S.step===2;
+ $("leg").innerHTML=CH.map(c=>`<button data-c="${c}" aria-pressed="${!S.off.includes(c)}"><i style="background:${COL[c]}"></i>${c}</button>`).join("");
+ document.querySelectorAll("aside [data-nav],aside [data-src]").forEach(b=>{const on=b.dataset.nav==="all"?!S.ch&&!S.src:b.dataset.nav?S.ch===b.dataset.nav:S.src===b.dataset.src;on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+ $("foot").textContent=`Sample data. ${hasPrev?`Changes compare with the previous ${len} days (${fd(pa,1)} - ${fd(S.a-1,1)}).`:"No earlier period to compare with for these dates."} The shaded area of the chart marks the selected dates.`;
+ plot()}
+function*rows0(k){for(const r of rows){if(r.d<664)continue;if(hit(r,k))yield r[k]}} // every campaign is live by then
+
+let hover=null;
+function plot(){const el=$("plot"),W=el.clientWidth,H=el.clientHeight,L=58,Rr=20,T=14,B=34,n=trend.length,m=M[S.metric],vis=CH.filter(c=>!S.off.includes(c)&&(!S.ch||S.ch===c)&&trend.some(t=>t[c].n)),all=trend.flatMap(t=>vis.map(c=>m.g(t[c])||0)),mx=Math.max(...all,0)||1,p=10**Math.floor(Math.log10(mx/5)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>mx/x<=6),top=Math.ceil(mx/st)*st,x=i=>L+i/(n-1)*(W-L-Rr),y=v=>H-B-v/top*(H-T-B);
+ const y0=S.b>=365?365:0,sp=d=>Math.max(L,Math.min(W-Rr,L+(d-y0)/365*(W-L-Rr))),lab=v=>m.r?pc1(v):v===0?"0":(m.f===usd?"$":"")+(top>=1e9?+(v/1e9).toFixed(2)+"B":top>=1e6?+(v/1e6).toFixed(2)+"M":top>=1e3?+(v/1e3).toFixed(1)+"K":+v.toFixed(2));
+ const tl=i=>S.step===0?"Q"+(i+1):S.step===1?new Date(Date.UTC(2023,i,1)).toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}):fd(y0+i*7);
+ plot.tl=tl;plot.x=x;const ev=Math.max(1,Math.ceil(n/((W-L)/44)));let h="";
+ // point i stands for a whole period, so shade by the periods the dates cover
+ const idx=trend.map((_,i)=>{const a=trend.start[i],b=i<n-1?trend.start[i+1]-1:y0+364;return a<=S.b&&b>=S.a?i:-1}).filter(i=>i>=0);
+ if(idx.length){const hw=(W-L-Rr)/(n-1)/2,a=Math.max(L,x(idx[0])-hw),b=Math.min(W-Rr,x(idx.at(-1))+hw);h+=`<rect x="${a}" y="${T}" width="${b-a}" height="${H-T-B}" fill="#f1ecfd"/>`}
+ for(let v=0;v<=top+st/2;v+=st)h+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v?"#e6e3ee":"#8a849c"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${lab(v)}</text>`;
+ for(let i=0;i<n;i+=ev)h+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${tl(i)}</text>`;
+ for(const c of vis){let on=0,d="";trend.forEach((t,i)=>{const v=t[c].n?m.g(t[c]):null;if(v==null){on=0;return}d+=(on?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1);on=1});h+=`<path d="${d}" fill="none" stroke="${COL[c]}" stroke-width="2.200" stroke-linejoin="round"/>`}
+ if(hover!=null&&hover<n){h+=`<line x1="${x(hover)}" x2="${x(hover)}" y1="${T}" y2="${H-B}" stroke="#8a849c"/>`;for(const c of vis){const v=m.g(trend[hover][c]);if(v!=null)h+=`<circle cx="${x(hover)}" cy="${y(v)}" r="4.500" fill="${COL[c]}" stroke="#fff" stroke-width="2"/>`}}
+ el.innerHTML=h;plot.vis=vis}
+const tip=(h,x,y)=>{const t=$("tip");t.innerHTML=h;t.hidden=false;const w=t.offsetWidth;t.style.left=Math.max(6,x+14+w>innerWidth-6?x-w-14:x+14)+"px";t.style.top=Math.max(6,y-t.offsetHeight/2)+"px"},noTip=()=>{$("tip").hidden=true;if(hover!=null){hover=null;plot()}};
+const show=(i,cy)=>{hover=i;plot();const r=$("plot").getBoundingClientRect(),m=M[S.metric];tip(`<b>${S.step===2?"Week of ":""}${plot.tl(i)}</b>`+plot.vis.map(c=>{const v=m.g(trend[i][c]);return`<div><i style="background:${COL[c]}"></i>${c}<b>${v==null?"–":m.f(v)}</b></div>`}).join(""),r.left+plot.x(i),cy??r.top+r.height/2)};
+$("plot").addEventListener("pointermove",e=>{const r=$("plot").getBoundingClientRect(),n=trend.length;show(Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-58)/(r.width-78)*(n-1)))),e.clientY)});
+$("plot").addEventListener("pointerleave",noTip);$("plot").addEventListener("blur",noTip);
+$("plot").addEventListener("keydown",e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();show(Math.max(0,Math.min(trend.length-1,(hover??(s>0?-1:trend.length))+s)))}});
+$("kpis").addEventListener("pointermove",e=>{const s=e.target.closest("svg");if(!s)return $("tip").hidden=true;const r=s.getBoundingClientRect(),{vals,bk}=sparks[s.dataset.k],i=Math.max(0,Math.min(vals.length-1,Math.round((e.clientX-r.left)/r.width*(vals.length-1))));if(vals[i]!=null&&s.firstChild)tip(`${bk>1?"Week of ":""}${fd(S.a+i*bk,1)}<br><b>${M[s.dataset.k].f(vals[i])}</b>`,e.clientX,e.clientY)});
+$("kpis").addEventListener("pointerleave",noTip);
+const ro=new ResizeObserver(()=>plot());ro.observe($("plot"));
+
+// menus
+let from=null;const close=()=>{$("menu").hidden=true;from=null},open=(b,h)=>{if(from===b)return close();from=b;const m=$("menu");m.innerHTML=h;m.hidden=false;const r=b.getBoundingClientRect();m.style.top=r.bottom+scrollY+4+"px";m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";m.querySelector("button,input")?.focus()};
+const it=(l,a,on)=>`<button data-a="${esc(a)}"${on==null?"":` role="menuitemradio" aria-checked="${on}"`}>${on?"✓ ":""}${l}</button>`;
+const PR=[["Q1 2023",365,454],["Q2 2023",455,545],["Q3 2023",546,637],["Q4 2023",638,729],["Full year 2023",365,729]];
+const dateMenu=()=>open($("date"),PR.map(p=>it(p[0],"d:"+p[1]+":"+p[2],p[1]===S.a&&p[2]===S.b)).join("")+`<label>From<input type="date" id="da" min="2022-01-01" max="2023-12-31" value="${iso(S.a)}"></label><label>To<input type="date" id="db2" min="2022-01-01" max="2023-12-31" value="${iso(S.b)}"></label><p id="de" role="status"></p><button data-a="apply"><b>Apply dates</b></button>`);
+document.addEventListener("click",e=>{const b=e.target.closest("button"),t=b?.dataset.t;
+ if(b?.id==="date")return dateMenu();
+ if(b?.dataset.m){const m=b.dataset.m,c=S.tb[t];return open(b,m==="metric"?t==="trend"?["spend","imp","clk","conv","ctr","cvr","cpc","cpa","cpm"].map(k=>it(M[k].n,"tm:"+k,S.metric===k)).join(""):`<p>Volume column</p>`+["imp","clk","spend","conv"].map(k=>it(M[k].n,`v:${t}:${k}`,c.v===k)).join("")+`<p>Rate column</p>`+["ctr","cvr","cpc","cpa","cpm"].map(k=>it(M[k].n,`r:${t}:${k}`,c.r===k)).join(""):m==="sort"?[["Highest volume","v",-1],["Lowest volume","v",1],["Biggest growth","dv",-1],["Biggest decline","dv",1],["Name A to Z","n",1]].map(o=>it(o[0],`s:${t}:${o[1]}:${o[2]}`,c.s===o[1]&&c.o===o[2])).join(""):(t==="trend"?it("View as table","tt"):"")+it("Copy as CSV","csv:"+t)+it("Reset all filters","reset"))}
+ if(b?.dataset.a){const a=b.dataset.a.split(":");
+  if(a[0]==="apply"){const x=day($("da").value),y=day($("db2").value);if(!(x>=0&&y<=729&&x<=y&&y-x>=1)){$("de").textContent="Pick a start before the end, within 2022 and 2023.";return}S.a=x;S.b=y}
+  if(a[0]==="d"){S.a=+a[1];S.b=+a[2]}if(a[0]==="tm")S.metric=a[1];if(a[0]==="v"||a[0]==="r")S.tb[a[1]][a[0]]=a[2];if(a[0]==="s"){S.tb[a[1]].s=a[2];S.tb[a[1]].o=+a[3]}if(a[0]==="reset")S=fresh();
+  if(a[0]==="tt")dlg(`<h2>${$("tt").textContent}</h2><table>${grid("trend").map((r,i)=>`<tr>${r.map((c,j)=>i?`<td>${j?c==null?"–":M[S.metric].f(c):c}</td>`:`<th>${c}</th>`).join("")}</tr>`).join("")}</table>`);
+  if(a[0]==="csv"){navigator.clipboard.writeText(grid(a[1]).map(r=>r.map(c=>`"${c??""}"`).join(",")).join("\n")).then(()=>b.textContent="Copied",()=>b.textContent="Copy was blocked by the browser");setTimeout(close,1100);return}
+  close();return draw()}
+ if(!e.target.closest("#menu"))close();
+ if(!b){const r=e.target.closest(".tb tbody tr[data-n]");if(r){const k=TB[r.closest(".tb").id].k;S[k]=S[k]===r.dataset.n?"":r.dataset.n;draw()}return}
+ const d=b.dataset;if(d.s){const c=S.tb[t];c.o=c.s===d.s?-c.o:d.s==="n"?1:-1;c.s=d.s;draw()}
+ if(d.c){S.off=S.off.includes(d.c)?S.off.filter(x=>x!==d.c):[...S.off,d.c];draw()}
+ if(b.id==="up"){S.step--;hover=null;draw()}if(b.id==="down"){S.step++;hover=null;draw()}
+ if(d.nav||d.src){Object.assign(S,{ch:d.nav&&d.nav!=="all"?d.nav:"",src:d.src||"",cam:"",set:""});draw()}
+ if(d.go)$(d.go).scrollIntoView({behavior:"smooth",block:"center"});
+ if(d.dlg==="met")dlg("<h2>Metric dictionary</h2><table>"+Object.values(M).map(m=>`<tr><th>${m.n}</th><td>${m.x}</td></tr>`).join("")+"</table>");
+ if(d.dlg==="how")dlg(`<h2>Q1 2023: same budget, fewer conversions</h2><p>Paid spend rose 0.9% to $35.6M, yet paid conversions fell 2.5%. Cost per paid conversion (CPA) went from $68.76 to $71.18.</p><ul><li><b>LinkedIn hides a healthy Paid Social.</b> It launched in January at a $174 CPA and took 26% of social spend for 8% of social conversions. Without it, social CPA improved from $43.21 to $41.04.</li><li><b>Paid Search is growing at a rising cost.</b> Spend grew 30% and conversions 25%. Each added conversion cost about $70, against a $57 average before.</li><li><b>The CPM jump is mix, not price.</b> Blended CPM rose 16%, while Programmatic and Search CPMs both fell slightly.</li></ul><p>Compared with Oct 3 to Dec 31, 2022. Sample data, all filters cleared.</p><h2>How to use it</h2><ul><li>Filter from the top bar, or click any table row. Click it again to clear.</li><li>Use the settings icon on the chart or a table to change its metric, for example to CPA.</li><li>Use the chart arrows to move between quarters, months and weeks.</li><li>Green means the change helps, red means it hurts, so a falling cost is green.</li></ul>`);
+ if(d.dlg==="src")dlg("<h2>Data source dictionary</h2><table><tr><th>Source</th><th>Channel</th><th>Campaigns</th></tr>"+[...new Set(rows.map(r=>r.src))].map(s=>{const q=rows.filter(r=>r.src===s);return`<tr><td>${esc(s)}</td><td>${q[0].ch}</td><td>${new Set(q.map(r=>r.cam)).size}</td></tr>`}).join("")+"</table>");
+ if(b.id==="dx")$("dlg").close()});
+const dlg=h=>{$("db").innerHTML=h;$("dlg").showModal()};
+const grid=t=>t==="trend"?[["Period",...CH],...trend.map((r,i)=>[plot.tl(i),...CH.map(c=>r[c].n?M[S.metric].g(r[c]):null)])]:[[TB[t].h,M[S.tb[t].v].n,"Change",M[S.tb[t].r].n,"Change"],...tabs[t].map(x=>[x.n,x.V,x.dv,x.W,x.dr])];
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&from){const b=from;close();b.focus()}});
+F.forEach(([k])=>$("f-"+k).addEventListener("change",e=>{S[k]=e.target.value;draw()}));
+const hot=window.claude?.hot,boot=d=>{if(d?.S)S={...fresh(),...d.S};draw()};hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
